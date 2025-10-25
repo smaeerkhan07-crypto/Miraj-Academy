@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Miraj Academy Quiz Portal — Class 11 Current Affairs (2025)</title>
+  <style>
+    :root{
+      --blue:#0b63d6;
+      --blue-2:#0e4fb1;
+      --bg:#f6fbff;
+      --card:#ffffff;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family: "Noto Sans Bengali", Roboto, system-ui, Arial, sans-serif;background:var(--bg);color:#0f172a;line-height:1.4}
+    .container{max-width:900px;margin:28px auto;padding:20px}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .logo{width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--blue-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:0 6px 18px rgba(11,99,214,0.18)}
+    h1{margin:0;font-size:20px}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 20px rgba(2,6,23,0.06);margin-bottom:18px}
+    .meta{color:var(--muted);font-size:14px;margin-top:6px}
+    .question{margin:14px 0;padding:12px;border-radius:8px;border:1px solid #e6eefb;background:linear-gradient(180deg,rgba(11,99,214,0.03),transparent)}
+    .opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    label.opt{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;border:1px solid #eaf4ff;background:#fff;cursor:pointer;transition:transform .08s,box-shadow .08s}
+    label.opt:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(11,99,214,0.06)}
+    input[type="radio"]{accent-color:var(--blue);width:18px;height:18px}
+    .actions{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+    .btn{background:var(--blue);color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn.secondary{background:transparent;color:var(--blue);border:2px solid rgba(11,99,214,0.12)}
+    .result{padding:14px;border-radius:10px;margin-top:12px;font-weight:700}
+    .score{font-size:22px;color:var(--blue)}
+    .correct{background:linear-gradient(90deg,#e6ffef,#f0fff6);border:1px solid #b7f0c9}
+    .wrong{background:linear-gradient(90deg,#fff0f0,#fff7f7);border:1px solid #ffc8c8}
+    footer{margin-top:20px;text-align:center;color:var(--muted);font-size:13px}
+    @media (max-width:640px){
+      .container{padding:12px;margin:12px}
+      .logo{width:44px;height:44px;font-size:18px}
+      h1{font-size:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="brand">
+      <div class="logo">MA</div>
+      <div>
+        <h1>Miraj Academy Quiz Portal</h1>
+        <div class="meta">Class 11 — Current Affairs (2025) • ২০টি প্রশ্ন • প্রতিটি ১ নম্বর</div>
+      </div>
+    </div>
+
+    <div id="quiz"></div>
+
+    <div class="card" style="text-align:center">
+      <div class="actions" style="justify-content:center;gap:12px;max-width:560px;margin:0 auto">
+        <button id="submitBtn" class="btn">Submit উত্তর জমা দিন</button>
+        <button id="resetBtn" class="btn secondary">রিসেট</button>
+      </div>
+      <div id="result" class="result" style="display:none"></div>
+    </div>
+
+    <footer>Miraj Academy • তৈরী: তোমার কুইজ • Mobile friendly • Export করে রাখতে পারো</footer>
+  </div>
+
+<script>
+// প্রশ্ন ও অপশন (বাংলা) — ২০ টি (প্রশ্ন: options: correctLetter)
+const questions = [
+  {q: "১) নিচের কোন দেশ হল প্রথম নন‑নাটো দেশ যে অংশ নিয়েছে Exercise Ocean Sky 2025–এ?", opts:["বাংলাদেশ","ভারত","পাকিস্তান","নেপাল"], a:1},
+  {q: "২) UNESCO‑র অধীনে অনুষ্ঠিত COP10 সেশনে ২০২৫‑২০২৭ মেয়াদের জন্য ভারোচ্চার উপাধিতে পুনঃনির্বাচিত হলো কোন দেশ?", opts:["ভারত","জাপান","চীন","দক্ষিণ কোরিয়া"], a:0},
+  {q: "৩) Banking Laws (Amendment) Act, 2025‑এর অধীনে কোন তারিখ থেকে ব্যাংক আমানতের ক্ষেত্রে একাধিক মনোনয়নদাতা অনুমোদন করা যাবে?", opts:[\"১ নভেম্বর ২০২৫\",\"১ ডিসেম্বর ২০২৫\",\"১ জানুয়ারি ২০২৬\",\"১৫ অক্টোবর ২০২৫\"], a:0},
+  {q: "৪) ভারত কত বছর পর পূর্ণ সাংগঠনিক রাষ্ট্রদূত পর্যায়ে তার দূতাবাস পুনরায় খুলল Kabul‑এ?", opts:[\"৩ বছর\",\"৪ বছর\",\"৫ বছর\",\"৬ বছর\"], a:1},
+  {q: "৫) নিচের কোন বিষয়টি নতুন কোড‑অফ‑এথিকস সংক্রান্ত আলোচনায় রয়েছে ICAI‑এ?", opts:[\"বিজ্ঞাপনের অনুমোদন\",\"ব্যাংকিং পরিচালক নিয়োগ\",\"কর হ্রাস\",\"রপ্তানি নীতির পরিবর্তন\"], a:0},
+  {q: "৬) Aravalli Summit 2025–এর থিম কী ছিল?", opts:[\"ভারত ও প্রযুক্তি: ২০৪০ উদ্ভাবন\",\"ভারত ও বিশ্বব্যবস্থা: ২০৪৭‑এর প্রস্তুতি\",\"ভারত ও অর্থনীতি: ২০৩০‑এর লক্ষ্যমাত্রা\",\"ভারত ও পরিবেশ: জলবায়ু পরিবর্তন\"], a:1},
+  {q: "৭) ভারত যে দেশকে সমর্থন করেছে BRICS পূর্ণ সদস্য হিসেবে গ্রহনের জন্য, সেটি হলো—", opts:[\"ইন্দোনেশিয়া\",\"মালয়েশিয়া\",\"ভিয়েতনাম\",\"থাইল্যান্ড\"], a:0},
+  {q: "৮) Brain Drain বা মেধ্যপল্লর বিপরীত বিষয়ে ভারতের কোন উদ্যোগের কথা বলা হয়েছে?", opts:[\"বিজ্ঞানীদের বিদেশে পাঠানো\",\"ভারতীয় বংশোদ্ভূত গবেষক‑বিজ্ঞানীদের দেশে ফিরে আসার জন্য নতুন স্কিম\",\"বিদেশি শিক্ষার্থীদের ভারতে আমন্ত্রণ\",\"বিজ্ঞানগ্রন্থ অনুবাদ বাড়ানো\"], a:1},
+  {q: "৯) Operation Abhyaas কোন ধরনের আয়োজন ছিল?", opts:[\"জাতিসংঘ শান্তি মিশন\",\"জাতীয় সিভিল প্রতিরক্ষা মহড়া\",\"আন্তর্জাতিক সামরিক মহড়া\",\"আন্তর্জাতিক বাণিজ্য সম্মেলন\"], a:1},
+  {q: "১০) নিচের কোন ব্যাংক সংক্রান্ত বিষয়ে আসন্ন নিয়ম পরিবর্তন হচ্ছে?", opts:[\"নগদ লেনদেনে সীমা বাড়ানো\",\"ব্যাংক আমানতে একাধিক মনোনয়নদাতার অনুমোদন\",\"চেক ব্যবহারে নিষেধাজ্ঞা\",\"ক্রিপ্টো কারেন্সি মোকাবেলায় ব্যাঙ্কিং নির্দেশিকা\"], a:1},
+  {q: "১১) মন্তব্য অনুযায়ী, ভারতের গবেষণা ও উন্নয়নের ক্ষেত্রে GDP‑এর যে অংশ দেওয়া হয় সেটি প্রায় —", opts:[\"১.২%\",\"০.৬৫%\",\"২.৭%\",\"৩.৫%\"], a:1},
+  {q: "১২) IPSC’s “Code of Ethics” বিষয়ক আলোচনায় কোন পেশাগত সংস্থা সংশ্লিষ্ট ছিল?", opts:[\"FICCI\",\"ICAI\",\"SEBI\",\"RBI\"], a:1},
+  {q: "১৩) ভারতের কোন মন্ত্রণালয় বা সংস্থা ছিল ওই COP10 অধিবেশনে ভারতীয় প্রতিনিধিদলে নেতৃত্ব দিয়েছিল?", opts:[\"বন ও পরিবেশ মন্ত্রণালয়\",\"যুব বিষয়ক ও ক্রীড়া মন্ত্রণালয়\",\"শিক্ষা মন্ত্রণালয়\",\"বিদেশ মন্ত্রণালয়\"], a:1},
+  {q: "১৪) ২০২৫‑২০২৭ মেয়াদের জন্য COP10‑এর চেয়ারম্যান কোন দেশ হয়েছে?", opts:[\"ভারত\",\"আজারবাইজান\",\"সৌদি আরব\",\"ব্রাজিল\"], a:1},
+  {q: "১৫) ভারতের বিদেশ মন্ত্রণালয় ঘোষণা করেছে কোথায় পূর্ণ দূতাবাস পুনরায় চালু হলো?", opts:[\"মুসলিমাবাদ\",\"কাবুল\",\"ঢাকা\",\"কাঁঠমান্ডু\"], a:1},
+  {q: "১৬) বিদেশে উচ্চশিক্ষা/গবেষণার জন্য ভারতের কত জন শিক্ষার্থী যুক্তরাষ্ট্রে রয়েছেন প্রায়?", opts:[\"৫০,০০০\",\"১,৬০,০০০\",\"৩,০০,০০০\",\"১০,০০০\"], a:1},
+  {q: "১৭) ভারতের কত শতাংশ GDP‑র সমান হয় রপ্তানি ও গবেষণায় ব্যয়?", opts:[\"প্রায় ০.৬৫%\",\"প্রায় ১.৫%\",\"প্রায় ২.৭%\",\"প্রায় ৩.৫%\"], a:0},
+  {q: "১৮) ২০২৫ ইউনিয়ন বাজেটের জন্য ভারতের ফাইনান্স মিনিস্টার ছিলেন—", opts:[\"অরুণ জেটলি\",\"নীরমলা শীতারমন\",\"পি. চিদম্বরম\",\"মনমোহন সিং\"], a:1},
+  {q: "১৯) বাজেট ২০২৫‑২৬ প্রদানে ভারতের মোট ঘাটতির হার (Deficit) ছিল—", opts:[\"২.৫%\",\"৩.০%\",\"৪.৪%\",\"৫.৫%\"], a:2},
+  {q: "২০) একটি মাল্টি‑ন্যাশনাল এয়ার কমব্যাট মহড়ায় অংশ নেওয়া ভারতের সেনাবাহিনীকে কোন বিশেষ পরিচিতি দেওয়া হয়েছে?", opts:[\"প্রথম নন‑নাটো দেশ হিসেবে অংশগ্রহণকারী\",\"সবচেয়ে বড় বাহিনী হিসেবে অংশগ্রহণকারী\",\"বিশ্বের প্রথম মহিলা কমান্ডো উপস্থাপনকারী\",\"প্রথম রোবটিক যুদ্ধ বিমান চালক হিসেবে অংশগ্রহণকারী\"], a:0}
+];
+
+// render quiz
+const quizDiv = document.getElementById('quiz');
+questions.forEach((item, idx)=>{
+  const card = document.createElement('div');
+  card.className = 'card question';
+  const q = document.createElement('div');
+  q.innerHTML = `<strong>${item.q}</strong>`;
+  card.appendChild(q);
+  const opts = document.createElement('div');
+  opts.className = 'opts';
+  item.opts.forEach((opt, i)=>{
+    const id = `q${idx}_opt${i}`;
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.htmlFor = id;
+    label.innerHTML = `<input type="radio" name="q${idx}" id="${id}" value="${i}"><div style="flex:1">${String.fromCharCode(65+i)}. ${opt}</div>`;
+    opts.appendChild(label);
+  });
+  card.appendChild(opts);
+  quizDiv.appendChild(card);
+});
+
+// submit handler
+document.getElementById('submitBtn').addEventListener('click', ()=>{
+  let score = 0;
+  const max = questions.length;
+  // disable submit to prevent repeated scoring without reset
+  document.getElementById('submitBtn').disabled = true;
+  // check answers and mark
+  questions.forEach((item, idx)=>{
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const card = document.getElementsByClassName('question')[idx];
+    // remove previous markers
+    card.classList.remove('correct','wrong');
+    // highlight options
+    const inputs = card.querySelectorAll('input[type="radio"]');
+    inputs.forEach(inp=>{
+      const lbl = inp.closest('label');
+      lbl.style.opacity = '1';
+      lbl.style.borderColor = '#eaf4ff';
+    });
+    // show correct & wrong
+    if(selected){
+      const val = parseInt(selected.value,10);
+      if(val === item.a){ score += 1; }
+      // mark selected label
+      const selLabel = selected.closest('label');
+      if(parseInt(selected.value,10) === item.a){
+        selLabel.classList.add('correct');
+        selLabel.style.borderColor = '#b7f0c9';
+      } else {
+        selLabel.classList.add('wrong');
+        selLabel.style.borderColor = '#ffc8c8';
+        // highlight the correct one
+        const correctInput = card.querySelector(`input[value="${item.a}"]`);
+        if(correctInput){
+          correctInput.closest('label').classList.add('correct');
+          correctInput.closest('label').style.borderColor = '#b7f0c9';
+        }
+      }
+    } else {
+      // no answer — highlight correct
+      const correctInput = card.querySelector(`input[value="${item.a}"]`);
+      if(correctInput){
+        correctInput.closest('label').classList.add('correct');
+        correctInput.closest('label').style.borderColor = '#b7f0c9';
+      }
+    }
+  });
+
+  const resultDiv = document.getElementById('result');
+  resultDiv.style.display = 'block';
+  resultDiv.innerHTML = `<div class="score">তুমি পেয়েছো: ${score} / ${max}</div><div style="margin-top:8px;color:var(--muted);font-weight:600">হাইলাইট করা অপশনগুলো সঠিক/ভুল দেখাচ্ছে। রিসেট করে পুনরায় চেষ্টা করতে পারো।</div>`;
+  // scroll to result
+  resultDiv.scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+// reset handler
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('result').style.display = 'none';
+  const radios = document.querySelectorAll('input[type="radio"]');
+  radios.forEach(r=>{ r.checked = false; const lbl=r.closest('label'); lbl.classList.remove('correct','wrong'); lbl.style.borderColor = '#eaf4ff'; });
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+</script>
+
+</body>
+</html>
